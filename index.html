@@ -450,6 +450,17 @@ textarea.input{resize:vertical;font-family:ui-monospace,"SF Mono",Consolas,monos
 #toast.show{display:block}
 .hidden-file{display:none}
 
+/* drag & drop file open */
+#drop-overlay{position:fixed;inset:0;z-index:100;display:none;pointer-events:none;
+  align-items:center;justify-content:center;padding:16px;
+  background:color-mix(in srgb,var(--accent) 16%,var(--overlay))}
+#drop-overlay.show{display:flex}
+.drop-box{border:3px dashed var(--accent);border-radius:18px;background:var(--surface);
+  color:var(--text);padding:36px 44px;text-align:center;max-width:100%;
+  box-shadow:0 24px 60px rgba(0,0,0,.45)}
+#drop-title{font-size:calc(22px*var(--ui-scale));font-weight:700}
+.drop-sub{margin-top:8px;font-size:calc(13px*var(--ui-scale));color:var(--dim)}
+
 /* ---------- GitHub-like preview ---------- */
 .md-preview{color:var(--paper-text);line-height:1.7;word-break:break-word;overflow-wrap:anywhere}
 .md-preview>*:first-child{margin-top:0}
@@ -523,6 +534,7 @@ textarea.input{resize:vertical;font-family:ui-monospace,"SF Mono",Consolas,monos
 <div id="memo-root"></div>
 <div id="memo-dock"></div>
 <div id="toast" role="status"></div>
+<div id="drop-overlay" aria-hidden="true"><div class="drop-box"><div id="drop-title"></div><div class="drop-sub">.md / .markdown / .txt</div></div></div>
 <input type="file" id="file-input" class="hidden-file" accept=".md,.markdown,.txt,text/markdown,text/plain">
 <input type="file" id="json-input" class="hidden-file" accept=".json,application/json">
 <script>
@@ -607,6 +619,10 @@ ja:{
   deleted:"削除しました", docDuplicated:"ドキュメントを複製しました", copied:"マークダウンをコピーしました",
   downloaded:function(n){return n+".md をダウンロードしました";},
   openedFile:function(n){return "「"+n+"」を開きました";},
+  openedFiles:function(n){return n+"件のファイルを開きました";},
+  dropToOpen:"ドロップして開く",
+  dropUnsupported:"対応していないファイルです（.md / .markdown / .txt のみ開けます）",
+  dropIgnored:function(n){return "（対応外の"+n+"件は開きませんでした）";},
   copySuffix:" のコピー",
   dataHeading:"データの書き出し／読み込み",
   dataNote:"ドキュメント・メモ・自作テンプレート・設定をJSONファイルに書き出せます。別のブラウザやパソコンへの移行に使ってください。読み込むと今のデータに追加されます（設定は読み込んだ側が優先されます）。",
@@ -738,6 +754,10 @@ en:{
   deleted:"Deleted", docDuplicated:"Document duplicated", copied:"Markdown copied",
   downloaded:function(n){return "Downloaded "+n+".md";},
   openedFile:function(n){return "Opened “"+n+"”";},
+  openedFiles:function(n){return "Opened "+n+" files";},
+  dropToOpen:"Drop to open",
+  dropUnsupported:"Unsupported file (only .md / .markdown / .txt can be opened)",
+  dropIgnored:function(n){return " ("+n+" unsupported "+(n===1?"file":"files")+" skipped)";},
   copySuffix:" copy",
   dataHeading:"Export / import data",
   dataNote:"Export your documents, memos, templates and settings as a JSON file to move them to another browser or computer. Importing adds to your current data (imported settings take priority).",
@@ -1809,6 +1829,7 @@ function renderPaneLabels(){
   editorEl.setAttribute("aria-label", tt.markdownInput);
   editorEl.placeholder = tt.editorPlaceholder;
   $("footer-hint").textContent = tt.footerHint;
+  $("drop-title").textContent = tt.dropToOpen;
   renderSelInfo();
 }
 function renderSelInfo(){
@@ -2752,6 +2773,10 @@ function downloadHtml(){
   });
   var toast = clone.querySelector("#toast");
   if (toast){ toast.textContent = ""; toast.removeAttribute("class"); }
+  var dropOverlay = clone.querySelector("#drop-overlay");
+  if (dropOverlay) dropOverlay.removeAttribute("class");
+  var dropTitle = clone.querySelector("#drop-title");
+  if (dropTitle) dropTitle.textContent = "";
   var ed = clone.querySelector("#editor");
   if (ed){ ed.textContent = ""; ed.removeAttribute("style"); ed.removeAttribute("placeholder"); }
   var pv = clone.querySelector("#preview");
@@ -2771,23 +2796,47 @@ function downloadHtml(){
   downloadBlob(new Blob([html],{type:"text/html;charset=utf-8"}), "markpeta.html");
   showToast(t().downloadedHtml);
 }
-function openFile(file){
-  file.text().then(function(text){
+function openFiles(files){
+  var supported = [], ignored = 0;
+  files.forEach(function(file){
+    if (/\.(md|markdown|txt)$/i.test(file.name)) supported.push(file);
+    else ignored++;
+  });
+  if (!supported.length){
+    if (files.length) showToast(t().dropUnsupported);
+    return;
+  }
+  Promise.all(supported.map(function(file){
+    return file.text().then(function(text){
+      return {file:file, text:text};
+    }, function(){ return null; });
+  })).then(function(results){
+    var opened = results.filter(function(r){ return r !== null; });
+    ignored += results.length - opened.length;
+    if (!opened.length){ showToast(t().dropUnsupported); return; }
     saveNow();
-    var name = file.name.replace(/\.(md|markdown|txt)$/i,"") || t().untitled;
-    var doc = {id:uid(), title:name, body:text, updated_at:Date.now()};
-    state.documents.push(doc);
-    state.currentId = doc.id;
-    ui.title = name; ui.body = text;
-    editorEl.value = text;
+    var lastDoc = null;
+    opened.forEach(function(r){
+      var name = r.file.name.replace(/\.(md|markdown|txt)$/i,"") || t().untitled;
+      lastDoc = {id:uid(), title:name, body:r.text, updated_at:Date.now()};
+      state.documents.push(lastDoc);
+    });
+    state.currentId = lastDoc.id;
+    ui.title = lastDoc.title; ui.body = lastDoc.body;
+    editorEl.value = lastDoc.body;
     past = []; future = [];
     ui.mobileTab = "write";
     ui.saveState = "saved"; ui.savedAt = new Date();
     persist();
     renderAll();
-    showToast(t().openedFile(file.name));
+    var msg = opened.length === 1
+      ? t().openedFile(opened[0].file.name)
+      : t().openedFiles(opened.length);
+    if (ignored) msg += t().dropIgnored(ignored);
+    showToast(msg);
   });
 }
+function openFile(file){ openFiles([file]); }
 function exportJson(){
   saveNow();
   var payload = {
@@ -3274,6 +3323,47 @@ function init(){
     if (f) openFile(f);
     e.target.value = "";
   });
+  /* drag & drop: react only to file drags, so text drags in the editor
+     and memo dragging keep working as before */
+  var dragDepth = 0;
+  function isFileDrag(e){
+    var types = e.dataTransfer && e.dataTransfer.types;
+    if (!types) return false;
+    for (var i = 0; i < types.length; i++)
+      if (types[i] === "Files") return true;
+    return false;
+  }
+  function hideDropOverlay(){
+    dragDepth = 0;
+    $("drop-overlay").classList.remove("show");
+  }
+  window.addEventListener("dragenter", function(e){
+    if (!isFileDrag(e)) return;
+    e.preventDefault();
+    dragDepth++;
+    $("drop-overlay").classList.add("show");
+  });
+  window.addEventListener("dragover", function(e){
+    if (!isFileDrag(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+    $("drop-overlay").classList.add("show");
+  });
+  window.addEventListener("dragleave", function(e){
+    if (!isFileDrag(e)) return;
+    dragDepth--;
+    if (dragDepth <= 0) hideDropOverlay();
+  });
+  window.addEventListener("drop", function(e){
+    if (!isFileDrag(e)) return;
+    e.preventDefault();
+    hideDropOverlay();
+    var files = e.dataTransfer.files
+      ? Array.prototype.slice.call(e.dataTransfer.files) : [];
+    if (files.length) openFiles(files);
+  });
+  window.addEventListener("dragend", hideDropOverlay);
+  window.addEventListener("blur", hideDropOverlay);
   $("json-input").addEventListener("change", function(e){
     var f = e.target.files && e.target.files[0];
     if (f) importJson(f);
