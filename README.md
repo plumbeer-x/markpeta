@@ -8,9 +8,9 @@
 
 **No need to memorise Markdown. Sticky notes included — just open it in your browser.**
 
-Markdownの記法を覚えていなくても書ける、直感操作のMarkdownエディタです。左で書いて右でリアルタイムプレビュー。単体HTMLファイルで動き、データはブラウザ内に保存されます（サーバー送信なし）。
+Markdownの記法を覚えていなくても書ける、直感操作のMarkdownエディタです。左で書いて右でリアルタイムプレビュー。AIにMarkdownを書かせたあとに、調整やプレビューを見たいだけのときも便利です。単体HTMLファイルで動き、データはブラウザ内に保存されます（サーバー送信なし）。
 
-An intuitive Markdown editor you can use without memorising Markdown syntax. Write on the left, live preview on the right. Runs as a single HTML file; your data stays in your browser (nothing is sent to a server).
+An intuitive Markdown editor you can use without memorising Markdown syntax. Write on the left, live preview on the right. It's also handy when you just want to tweak or preview Markdown that an AI wrote for you. Runs as a single HTML file; your data stays in your browser (nothing is sent to a server).
 
 ## 特徴 / Features
 
@@ -22,6 +22,8 @@ An intuitive Markdown editor you can use without memorising Markdown syntax. Wri
   Templates: register frequently used text and insert it with one click.
 - 複数ドキュメントの自動保存、.md のダウンロード／読み込み、JSON書き出し／読み込み
   Multiple documents with autosave, .md download/open, JSON export/import.
+- .md / .markdown / .txt ファイルを画面にドロップするだけで開けます（複数同時可、今のドキュメントは上書きされません）
+  Drop .md / .markdown / .txt files anywhere on the page to open them (multiple files at once; your current document is not overwritten).
 - テーマ：ベース4種（ダーク／ライト／セピアダーク／セピアライト）×アクセント5色（黄／ピンク／緑／青／紫）、フォント・文字サイズ変更
   Themes: 4 bases (dark / light / sepia dark / sepia light) × 5 accent colours (yellow / pink / green / blue / purple), plus font and size settings.
 - 日本語／英語切替（歯車のUI設定内）
