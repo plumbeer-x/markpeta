@@ -24,6 +24,8 @@ An intuitive Markdown editor you can use without memorising Markdown syntax. Wri
   Multiple documents with autosave, .md download/open, JSON export/import.
 - .md / .markdown / .txt ファイルを画面にドロップするだけで開けます（複数同時可、今のドキュメントは上書きされません）
   Drop .md / .markdown / .txt files anywhere on the page to open them (multiple files at once; your current document is not overwritten).
+- 上書き保存：Edge・ChromeなどのChromium系ブラウザでは、ファイル選択やドロップで開いた元ファイルへ「上書き保存」ボタン／Ctrl+Sで直接書き戻せます。Firefox・Safariでは保存はダウンロードになります（詳しくはアプリ右上の「？」ヘルプ内「ブラウザによる違い」）
+  Overwrite save: in Chromium browsers (Edge, Chrome), files opened via the picker or drag-and-drop can be written back to the original file with the overwrite button or Ctrl+S. In Firefox and Safari, saving downloads a copy instead (see "Browser differences" in the in-app "?" help).
 - テーマ：ベース4種（ダーク／ライト／セピアダーク／セピアライト）×アクセント5色（黄／ピンク／緑／青／紫）、フォント・文字サイズ変更
   Themes: 4 bases (dark / light / sepia dark / sepia light) × 5 accent colours (yellow / pink / green / blue / purple), plus font and size settings.
 - 日本語／英語切替（歯車のUI設定内）

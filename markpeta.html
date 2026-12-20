@@ -441,6 +441,10 @@ textarea.input{resize:vertical;font-family:ui-monospace,"SF Mono",Consolas,monos
   font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:calc(12px*var(--ui-scale));font-weight:700}
 .shortcuts-list dd{margin:0;text-align:right;color:var(--dim)}
 .shortcuts-note{margin:16px 0 0;font-size:calc(12px*var(--ui-scale));line-height:1.6;color:var(--dim)}
+.help-heading{margin:20px 0 8px;font-size:calc(14px*var(--ui-scale));font-weight:700}
+.help-heading:first-of-type{margin-top:0}
+.help-notes{margin:0;padding-left:1.3em;font-size:calc(13px*var(--ui-scale));line-height:1.7;color:var(--dim)}
+.help-notes li{margin:.45em 0}
 
 /* toast */
 #toast{position:fixed;left:50%;transform:translateX(-50%);z-index:90;white-space:nowrap;
@@ -535,7 +539,7 @@ textarea.input{resize:vertical;font-family:ui-monospace,"SF Mono",Consolas,monos
 <div id="memo-dock"></div>
 <div id="toast" role="status"></div>
 <div id="drop-overlay" aria-hidden="true"><div class="drop-box"><div id="drop-title"></div><div class="drop-sub">.md / .markdown / .txt</div></div></div>
-<input type="file" id="file-input" class="hidden-file" accept=".md,.markdown,.txt,text/markdown,text/plain">
+<input type="file" id="file-input" class="hidden-file" multiple accept=".md,.markdown,.txt,text/markdown,text/plain">
 <input type="file" id="json-input" class="hidden-file" accept=".json,application/json">
 <script>
 "use strict";
@@ -545,6 +549,10 @@ ja:{
   untitled:"無題", docsList:"ドキュメント一覧", docsListShort:"一覧", docTitle:"ドキュメントのタイトル",
   retrySave:"再保存", templates:"テンプレート", templatesShort:"テンプレ", newDoc:"新規作成", newDocShort:"新規",
   openFile:"ファイルを開く", openFileShort:"開く", downloadMd:".mdでダウンロード", downloadMdShort:".md保存",
+  overwriteShort:"上書き",
+  overwriteSaveFile:function(n){return "「"+n+"」に上書き保存";},
+  overwritten:function(n){return "「"+n+"」に上書き保存しました";},
+  overwriteFailedDownload:"上書き保存できなかったので、ダウンロードで保存しました",
   copyMd:"マークダウンをコピー", copyMdShort:"コピー", searchReplace:"検索・置換", searchShort:"検索",
   smallerText:"本文を小さく", largerText:"本文を大きく",
   uiSettings:"UI設定", uiFontSize:"UIの文字サイズ", bodyFontSize:"本文の文字サイズ",
@@ -556,7 +564,7 @@ ja:{
   themeChanged:function(l){return "テーマを「"+l+"」にしました";},
   themeBase:"ベース", themeAccent:"アクセント",
   accentChanged:function(l){return "アクセントを「"+l+"」にしました";},
-  shortcuts:"ショートカット一覧", githubPage:"配布ページ（GitHub）", chooseFile:"開くファイルを選ぶ", language:"言語",
+  shortcuts:"ヘルプ（ショートカットとブラウザの注意）", githubPage:"配布ページ（GitHub）", chooseFile:"開くファイルを選ぶ", language:"言語",
   switchToJapanese:"日本語に切り替える", switchToEnglish:"英語に切り替える",
   downloadHtml:"このHTMLを保存", downloadHtmlShort:"HTML保存", downloadedHtml:"HTMLファイルを保存しました",
   saving:"保存中…", unsaved:"未保存（自動保存します）", saveFailed:"保存できませんでした", saved:"保存済み",
@@ -654,13 +662,21 @@ ja:{
   tableSizeGroup:"表の大きさ", tableCellAria:function(r,c){return r+"行"+c+"列の表";},
   rowsLabel:"行", colsLabel:"列", rowsAria:"行数", colsAria:"列数",
   tableSize:function(r,c){return r+"行 × "+c+"列";}, insertThisSize:"この大きさで挿入",
-  shortcutsTitle:"ショートカット一覧",
+  shortcutsTitle:"ヘルプ", shortcutsHeading:"ショートカット",
   shortcutRows:[["Ctrl + Z","元に戻す（アンドゥ）"],["Ctrl + Y / Ctrl + Shift + Z","やり直す（リドゥ）"],
     ["Ctrl + B","太字"],["Ctrl + I","斜体"],["Ctrl + K","リンクを作る"],
-    ["Ctrl + S","今すぐ保存（自動保存もされます）"],["Ctrl + F","検索・置換を開く"],["Ctrl + A","全選択"],
+    ["Ctrl + S","今すぐ保存（元ファイルを開いていれば上書き保存。自動保存もされます）"],
+    ["Ctrl + F","検索・置換を開く"],["Ctrl + A","全選択"],
     ["Tab / Shift + Tab","字下げ／字下げを戻す"],
     ["Enter（リストの中）","次の項目を自動で作る。空の項目でEnterするとリストを抜けます"]],
   shortcutsNote:"Macでは Ctrl の代わりに ⌘（Command）でも使えます。アイコンにカーソルを乗せたままにすると、それぞれの説明とマークダウンの例が出ます。",
+  browserNotesTitle:"ブラウザによる違い",
+  browserNotes:[
+    "上書き保存はEdge・ChromeなどのChromium系ブラウザでのみ使えます。Firefox・Safariでは、保存はダウンロードになります。",
+    "上書きできるのは、ファイル選択かドラッグ＆ドロップで開いたファイルだけです。ページを再読み込みすると元のファイルとのつながりが切れるので、上書きしたいときは開き直してください（文章はブラウザ内に自動保存されています）。",
+    "自動保存はブラウザの中だけです。元のファイルへ書き込むのは、保存ボタンか Ctrl+S を押したときです。初回は書き込みの許可を求められることがあります。",
+    "付箋メモの「小窓で開く」は、Chromium系では常に手前に浮く小窓になります。Firefox・Safariなどでは普通の小さいウィンドウで開くので、ポップアップの許可が必要な場合があります。"
+  ],
   memo:"メモ", memoButtonTitle:"メモを開く（閉じたメモがあれば表示、なければ新しいメモを作る）",
   newMemo:"新しいメモ", memoTitle:function(n){return "メモ "+n;},
   memoPlaceholder:"ここに一時的に置いておく文章を書いたり、貼り付けたりできます。",
@@ -680,6 +696,10 @@ en:{
   untitled:"Untitled", docsList:"Documents", docsListShort:"Docs", docTitle:"Document title",
   retrySave:"Save again", templates:"Templates", templatesShort:"Templates", newDoc:"New document", newDocShort:"New",
   openFile:"Open file", openFileShort:"Open", downloadMd:"Download as .md", downloadMdShort:".md",
+  overwriteShort:"Overwrite",
+  overwriteSaveFile:function(n){return "Overwrite “"+n+"”";},
+  overwritten:function(n){return "Overwrote “"+n+"”";},
+  overwriteFailedDownload:"Couldn't overwrite the file, so it was saved as a download instead",
   copyMd:"Copy Markdown", copyMdShort:"Copy", searchReplace:"Find & replace", searchShort:"Find",
   smallerText:"Smaller document text", largerText:"Larger document text",
   uiSettings:"UI settings", uiFontSize:"UI text size", bodyFontSize:"Document text size",
@@ -691,7 +711,7 @@ en:{
   themeChanged:function(l){return "Theme set to "+l;},
   themeBase:"Base", themeAccent:"Accent",
   accentChanged:function(l){return "Accent set to "+l;},
-  shortcuts:"Keyboard shortcuts", githubPage:"Distribution page (GitHub)", chooseFile:"Choose a file to open", language:"Language",
+  shortcuts:"Help (shortcuts and browser notes)", githubPage:"Distribution page (GitHub)", chooseFile:"Choose a file to open", language:"Language",
   switchToJapanese:"Switch to Japanese", switchToEnglish:"Switch to English",
   downloadHtml:"Save this HTML", downloadHtmlShort:"HTML", downloadedHtml:"HTML file saved",
   saving:"Saving…", unsaved:"Unsaved (will auto-save)", saveFailed:"Couldn't save", saved:"Saved",
@@ -789,13 +809,21 @@ en:{
   tableSizeGroup:"Table size", tableCellAria:function(r,c){return r+" × "+c+" table";},
   rowsLabel:"Rows", colsLabel:"Cols", rowsAria:"Number of rows", colsAria:"Number of columns",
   tableSize:function(r,c){return r+" rows × "+c+" cols";}, insertThisSize:"Insert this size",
-  shortcutsTitle:"Keyboard shortcuts",
+  shortcutsTitle:"Help", shortcutsHeading:"Keyboard shortcuts",
   shortcutRows:[["Ctrl + Z","Undo"],["Ctrl + Y / Ctrl + Shift + Z","Redo"],
     ["Ctrl + B","Bold"],["Ctrl + I","Italic"],["Ctrl + K","Create a link"],
-    ["Ctrl + S","Save now (auto-save is on too)"],["Ctrl + F","Open find & replace"],["Ctrl + A","Select all"],
+    ["Ctrl + S","Save now (overwrites the original file if one is open; auto-save is on too)"],
+    ["Ctrl + F","Open find & replace"],["Ctrl + A","Select all"],
     ["Tab / Shift + Tab","Indent / outdent"],
     ["Enter (in a list)","Starts the next item automatically. Press Enter on an empty item to leave the list"]],
   shortcutsNote:"On a Mac, ⌘ (Command) works instead of Ctrl. Hover over an icon to see what it does, with a Markdown example.",
+  browserNotesTitle:"Browser differences",
+  browserNotes:[
+    "Overwriting the original file only works in Chromium-based browsers such as Edge and Chrome. In Firefox and Safari, saving downloads a copy instead.",
+    "Only files opened with the file picker or by drag & drop can be overwritten. Reloading the page breaks the link to the original file, so open it again to overwrite it (your text itself is auto-saved in the browser).",
+    "Auto-save only saves inside the browser. The original file is written when you press the save button or Ctrl+S. You may be asked for write permission the first time.",
+    "Memo pop-out opens as an always-on-top window in Chromium-based browsers. In Firefox, Safari and others it opens as a regular small window, which may need popup permission."
+  ],
   memo:"Memo", memoButtonTitle:"Open memos (shows closed memos, or creates a new one)",
   newMemo:"New memo", memoTitle:function(n){return "Memo "+n;},
   memoPlaceholder:"Write or paste text here to keep it handy for copy-pasting later.",
@@ -909,6 +937,7 @@ var ICON = {
   plus:function(s){return svgIcon('<path d="M12 5v14M5 12h14"/>',s);},
   copy:function(s){return svgIcon('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" transform="translate(1.5 1.5)"/>',s);},
   download:function(s){return svgIcon('<path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19.5h16"/>',s);},
+  save:function(s){return svgIcon('<path d="M5 3.5h11L20.5 8v12.5h-16Z"/><path d="M8 3.5v5h8v-5"/><rect x="7.5" y="13.5" width="9" height="7"/>',s);},
   upload:function(s){return svgIcon('<path d="M12 15V4m0 0 4.5 4.5M12 4 7.5 8.5"/><path d="M4 19.5h16"/>',s);},
   search:function(s){return svgIcon('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',s);},
   sun:function(s){return svgIcon('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/>',s);},
@@ -1194,6 +1223,10 @@ var ui = {
   tableSize:{rows:3,cols:3}, confirm:null
 };
 var past = [], future = [], lastTypePush = 0, scrollGuard = false, toastTimer = null, saveTimer = null;
+/* FileSystemFileHandles for overwrite-saving, keyed by document id.
+   Kept in memory only: reloading the page drops the link to the
+   original file (the text itself stays auto-saved in localStorage). */
+var fileHandles = {}, fileSaving = false;
 
 function t(){ return STRINGS[state.settings.lang]; }
 function locale(){ return state.settings.lang === "en" ? "en-US" : "ja-JP"; }
@@ -1517,7 +1550,16 @@ function renderHeader(){
     (state.memos.length ? '<span class="memo-count">'+state.memos.length+"</span>" : "")+"</button>";
   html += hbtn(tt.newDoc, tt.newDocShort, ICON.plus(19), "new-doc");
   html += hbtn(tt.openFile, tt.openFileShort, ICON.upload(19), "open-file");
-  html += hbtn(tt.downloadMd, tt.downloadMdShort, ICON.download(19), "download-md");
+  /* With a file handle (Chromium, opened via picker/drop) the save
+     button overwrites the original file; without one — including
+     browsers without the File System Access API — it stays the
+     usual .md download, and no unusable overwrite button appears. */
+  var curHandle = fileHandles[state.currentId];
+  if (curHandle)
+    html += hbtn(tt.overwriteSaveFile(curHandle.name || tt.untitled),
+                 tt.overwriteShort, ICON.save(19), "download-md");
+  else
+    html += hbtn(tt.downloadMd, tt.downloadMdShort, ICON.download(19), "download-md");
   html += hbtn(tt.downloadHtml, tt.downloadHtmlShort, ICON.codeBlock(19), "download-html");
   html += hbtn(tt.copyMd, tt.copyMdShort, ICON.copy(19), "copy-md");
   html += hbtn(tt.searchReplace, tt.searchShort, ICON.search(19), "toggle-search", ui.searchOpen);
@@ -2541,9 +2583,15 @@ function renderDialog(){
     var rowsHtml = tt.shortcutRows.map(function(row){
       return '<div class="srow"><dt>'+esc(row[0])+"</dt><dd>"+esc(row[1])+"</dd></div>";
     }).join("");
+    var notesHtml = tt.browserNotes.map(function(note){
+      return "<li>"+esc(note)+"</li>";
+    }).join("");
     return modalShell(tt.shortcutsTitle,
+      '<h3 class="help-heading">'+esc(tt.shortcutsHeading)+"</h3>"+
       '<dl class="shortcuts-list">'+rowsHtml+"</dl>"+
-      '<p class="shortcuts-note">'+esc(tt.shortcutsNote)+"</p>");
+      '<p class="shortcuts-note">'+esc(tt.shortcutsNote)+"</p>"+
+      '<h3 class="help-heading">'+esc(tt.browserNotesTitle)+"</h3>"+
+      '<ul class="help-notes">'+notesHtml+"</ul>");
   }
   return "";
 }
@@ -2681,6 +2729,7 @@ function deleteDoc(doc){
     message:t().deleteDocConfirm(doc.title),
     action:function(){
       var wasCurrent = doc.id === state.currentId;
+      delete fileHandles[doc.id];
       state.documents = state.documents.filter(function(d){ return d.id !== doc.id; });
       if (wasCurrent){
         var rest = sortedDocs();
@@ -2748,10 +2797,60 @@ function copyMarkdown(){
     done();
   }
 }
-function downloadMd(){
+function downloadMd(toastMsg){
   var name = (ui.title.trim() || t().untitled).replace(/[\\/:*?"<>|]/g,"_");
   downloadBlob(new Blob([ui.body],{type:"text/markdown;charset=utf-8"}), name + ".md");
-  showToast(t().downloaded(name));
+  showToast(toastMsg || t().downloaded(name));
+}
+/* Save button: overwrite the original file when this document has a
+   handle (opened via picker/drop in a Chromium browser); otherwise —
+   no handle, permission refused, write failed, or no File System
+   Access API — fall back to the usual .md download. */
+function saveCurrentToFileOrDownload(){
+  var handle = fileHandles[state.currentId];
+  saveNow();
+  if (!handle){ downloadMd(); return Promise.resolve("download"); }
+  if (fileSaving) return Promise.resolve("busy");
+  fileSaving = true;
+  var body = ui.body;
+  var name = handle.name || (ui.title.trim() || t().untitled);
+  function fallback(){
+    fileSaving = false;
+    downloadMd(t().overwriteFailedDownload);
+    return "download";
+  }
+  var permission;
+  try {
+    /* Called straight from the click / Ctrl+S gesture, as
+       requestPermission requires transient activation. */
+    permission = typeof handle.requestPermission === "function"
+      ? handle.requestPermission({mode:"readwrite"})
+      : Promise.resolve("granted");
+  } catch(e){ return Promise.resolve(fallback()); }
+  return Promise.resolve(permission).then(function(result){
+    if (result && result !== "granted") throw new Error("permission denied");
+    return handle.createWritable();
+  }).then(function(writable){
+    return Promise.resolve(writable.write(body)).then(function(){
+      return writable.close();
+    }, function(err){
+      var aborted = writable.abort ? writable.abort() : null;
+      return Promise.resolve(aborted).then(function(){ throw err; },
+                                           function(){ throw err; });
+    });
+  }).then(function(){
+    fileSaving = false;
+    showToast(t().overwritten(name));
+    return "overwritten";
+  }, function(){
+    return fallback();
+  });
+}
+/* Ctrl+S: same as the save button — overwrite the original file when
+   a handle exists, otherwise (no handle, or a browser without the
+   File System Access API) fall back to downloading a copy. */
+function handleSaveShortcut(){
+  saveCurrentToFileOrDownload();
 }
 function downloadHtml(){
   saveNow();
@@ -2796,19 +2895,27 @@ function downloadHtml(){
   downloadBlob(new Blob([html],{type:"text/html;charset=utf-8"}), "markpeta.html");
   showToast(t().downloadedHtml);
 }
-function openFiles(files){
+/* entries: [{file, handle}] — handle is a FileSystemFileHandle (or a
+   promise for one, from drag & drop) when the browser provides it,
+   otherwise null. A plain File is also accepted. */
+function openFiles(entries){
   var supported = [], ignored = 0;
-  files.forEach(function(file){
-    if (/\.(md|markdown|txt)$/i.test(file.name)) supported.push(file);
+  entries.forEach(function(entry){
+    var e = entry && entry.file ? entry : {file:entry, handle:null};
+    if (e.file && /\.(md|markdown|txt)$/i.test(e.file.name)) supported.push(e);
     else ignored++;
   });
   if (!supported.length){
-    if (files.length) showToast(t().dropUnsupported);
+    if (entries.length) showToast(t().dropUnsupported);
     return;
   }
-  Promise.all(supported.map(function(file){
-    return file.text().then(function(text){
-      return {file:file, text:text};
+  Promise.all(supported.map(function(entry){
+    return entry.file.text().then(function(text){
+      return Promise.resolve(entry.handle).then(function(handle){
+        return {file:entry.file, text:text, handle:handle || null};
+      }, function(){
+        return {file:entry.file, text:text, handle:null};
+      });
     }, function(){ return null; });
   })).then(function(results){
     var opened = results.filter(function(r){ return r !== null; });
@@ -2820,6 +2927,8 @@ function openFiles(files){
       var name = r.file.name.replace(/\.(md|markdown|txt)$/i,"") || t().untitled;
       lastDoc = {id:uid(), title:name, body:r.text, updated_at:Date.now()};
       state.documents.push(lastDoc);
+      if (r.handle && (!r.handle.kind || r.handle.kind === "file"))
+        fileHandles[lastDoc.id] = r.handle;
     });
     state.currentId = lastDoc.id;
     ui.title = lastDoc.title; ui.body = lastDoc.body;
@@ -2836,7 +2945,43 @@ function openFiles(files){
     showToast(msg);
   });
 }
-function openFile(file){ openFiles([file]); }
+function openFile(file){ openFiles([{file:file, handle:null}]); }
+/* File picker: use showOpenFilePicker where available (Chromium) so
+   the opened file can be overwritten later; elsewhere, or if the
+   picker itself fails, fall back to the plain file input. Cancelling
+   the picker does nothing. */
+function openFilePicker(){
+  if (typeof window.showOpenFilePicker !== "function"){
+    $("file-input").click();
+    return;
+  }
+  var picker;
+  try {
+    picker = window.showOpenFilePicker({
+      multiple:true,
+      types:[{description:"Markdown / Text",
+              accept:{"text/markdown":[".md",".markdown"],
+                      "text/plain":[".txt"]}}]
+    });
+  } catch(e){
+    $("file-input").click();
+    return;
+  }
+  Promise.resolve(picker).then(function(handles){
+    return Promise.all(handles.map(function(handle){
+      return handle.getFile().then(function(file){
+        return {file:file, handle:handle};
+      }, function(){ return null; });
+    }));
+  }).then(function(entries){
+    var ok = entries.filter(function(e){ return e !== null; });
+    if (ok.length) openFiles(ok);
+    else showToast(t().dropUnsupported);
+  }, function(err){
+    if (err && err.name === "AbortError") return;
+    $("file-input").click();
+  });
+}
 function exportJson(){
   saveNow();
   var payload = {
@@ -2995,8 +3140,8 @@ function runAction(action,el){
     case "open-templates": ui.drawer = "templates"; ui.tplError = ""; renderOverlay(); break;
     case "close-drawer": ui.drawer = null; renderOverlay(); break;
     case "new-doc": newDoc(); break;
-    case "open-file": $("file-input").click(); break;
-    case "download-md": downloadMd(); break;
+    case "open-file": openFilePicker(); break;
+    case "download-md": saveCurrentToFileOrDownload(); break;
     case "download-html": downloadHtml(); break;
     case "copy-md": copyMarkdown(); break;
     case "toggle-search":
@@ -3196,7 +3341,7 @@ function onEditorKeyDown(ev){
   if (mod && key === "b"){ ev.preventDefault(); wrapToggle("**","**",t().boldSample); return; }
   if (mod && key === "i"){ ev.preventDefault(); wrapToggle("*","*",t().italicSample); return; }
   if (mod && key === "k"){ ev.preventDefault(); openDialog("link"); return; }
-  if (mod && key === "s"){ ev.preventDefault(); saveNow(); showToast(t().savedToast); return; }
+  if (mod && key === "s"){ ev.preventDefault(); handleSaveShortcut(); return; }
   if (mod && key === "f"){
     ev.preventDefault();
     ui.searchOpen = true; renderHeader(); renderSearchBar();
@@ -3264,6 +3409,14 @@ function init(){
     runAction(action, actEl);
   });
   document.addEventListener("keydown", function(e){
+    /* Ctrl+S outside the editor (title field, search, …) saves too;
+       the editor/memo handlers preventDefault first, so skip those. */
+    if ((e.ctrlKey || e.metaKey) && (e.key || "").toLowerCase() === "s" &&
+        !e.defaultPrevented){
+      e.preventDefault();
+      handleSaveShortcut();
+      return;
+    }
     if (e.key === "Escape"){
       if (ui.confirm){ ui.confirm = null; renderOverlay(); }
       else if (ui.dialog){ ui.dialog = null; renderOverlay(); }
@@ -3319,8 +3472,10 @@ function init(){
     window.addEventListener("pointerup", up);
   });
   $("file-input").addEventListener("change", function(e){
-    var f = e.target.files && e.target.files[0];
-    if (f) openFile(f);
+    var files = e.target.files
+      ? Array.prototype.slice.call(e.target.files) : [];
+    if (files.length)
+      openFiles(files.map(function(f){ return {file:f, handle:null}; }));
     e.target.value = "";
   });
   /* drag & drop: react only to file drags, so text drags in the editor
@@ -3358,9 +3513,27 @@ function init(){
     if (!isFileDrag(e)) return;
     e.preventDefault();
     hideDropOverlay();
-    var files = e.dataTransfer.files
-      ? Array.prototype.slice.call(e.dataTransfer.files) : [];
-    if (files.length) openFiles(files);
+    /* Grab file handles synchronously while the drop data is valid,
+       so dropped files can be overwritten later (Chromium only;
+       elsewhere handle stays null and saving downloads a copy). */
+    var entries = [];
+    var items = e.dataTransfer.items
+      ? Array.prototype.slice.call(e.dataTransfer.items) : [];
+    items.forEach(function(item){
+      if (item.kind !== "file") return;
+      var file = item.getAsFile ? item.getAsFile() : null;
+      if (!file) return;
+      var handle = null;
+      if (typeof item.getAsFileSystemHandle === "function"){
+        try { handle = item.getAsFileSystemHandle(); } catch(err){ handle = null; }
+      }
+      entries.push({file:file, handle:handle});
+    });
+    if (!entries.length && e.dataTransfer.files){
+      entries = Array.prototype.slice.call(e.dataTransfer.files)
+        .map(function(f){ return {file:f, handle:null}; });
+    }
+    if (entries.length) openFiles(entries);
   });
   window.addEventListener("dragend", hideDropOverlay);
   window.addEventListener("blur", hideDropOverlay);
